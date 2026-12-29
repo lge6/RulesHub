@@ -24,7 +24,7 @@
 
 ## 客户端配置
 
-以下示例使用 Netflix。请将 `PROXY` 换成已有的策略名，并注意多组规则重叠时的匹配顺序。
+先确认客户端能通过现有网络访问 `raw.githubusercontent.com`，否则首次订阅会失败。以下以 Netflix 为例，请将 `PROXY` 换成已有的策略名。订阅多组规则时，优先匹配的规则放在前面。
 
 **[Loon](https://nsloon.app/docs/Loon/config-example/)**
 
@@ -66,14 +66,14 @@ rules:
 
 ## 补充与排除
 
-在 `custom/<规则集名>.toml` 按需设置，更新程序只读这些文件。例如 [WeChat.toml](custom/WeChat.toml) 可写为
+按需编辑 `custom/<规则集名>.toml`，更新程序不会改动这些文件。下面的 [WeChat.toml](custom/WeChat.toml) 示例添加两个域名规则，并移除一个 IP。
 
 ```toml
 add = ["DOMAIN-SUFFIX,wx.qq.com", "DOMAIN,weixin110.qq.com"]
 exclude = ["IP-CIDR,101.32.104.4/32"]
 ```
 
-排除优先于上游和补充，按规范化后的类型与值精确删除，IP 忽略 `no-resolve`。删除单个域名无法在更宽的后缀中挖出例外，这种情况需要在客户端前置更具体的规则。
+排除优先于上游和补充，按规范化后的类型与值精确删除，IP 忽略 `no-resolve`。如果某个域名仍被后缀规则覆盖，请在客户端把该域名的例外规则放在订阅之前。
 
 支持 `DOMAIN`、`DOMAIN-SUFFIX`、`DOMAIN-KEYWORD`、`IP-CIDR` 和 `IP-CIDR6`，保留 IP 的 `no-resolve`。`domain` 源中，裸域名精确匹配，`+.` 包含根域和所有子域。正则、其他通配符、进程规则和额外策略参数会报错，不做近似转换。
 
