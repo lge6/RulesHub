@@ -7,6 +7,19 @@
 点击条数打开原始文件，复制链接即可订阅。每个规则集独立去重，三端的条数分别列出。时间只在规则内容变化时更新。
 
 <!-- subscriptions -->
+
+| 规则集 | Loon | Surge | Mihomo | 内容更新（UTC） |
+| --- | ---: | ---: | ---: | --- |
+| Netflix | [24](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Loon/Netflix.list) | [24](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Surge/Netflix.list) | [24](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Mihomo/Netflix.yaml) | 2026-12-29 09:02:05 |
+| Meta | [556](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Loon/Meta.list) | [556](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Surge/Meta.list) | [556](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Mihomo/Meta.yaml) | 2026-12-29 09:02:05 |
+| PlayStation | [5](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Loon/PlayStation.list) | [5](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Surge/PlayStation.list) | [5](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Mihomo/PlayStation.yaml) | 2026-12-29 09:02:05 |
+| Synology | [20](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Loon/Synology.list) | [20](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Surge/Synology.list) | [20](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Mihomo/Synology.yaml) | 2026-12-29 09:02:05 |
+| Apple | [1,669](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Loon/Apple.list) | [1,669](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Surge/Apple.list) | [1,669](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Mihomo/Apple.yaml) | 2026-12-29 09:02:05 |
+| Microsoft | [713](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Loon/Microsoft.list) | [713](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Surge/Microsoft.list) | [713](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Mihomo/Microsoft.yaml) | 2026-12-29 09:02:05 |
+| Google | [983](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Loon/Google.list) | [983](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Surge/Google.list) | [983](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Mihomo/Google.yaml) | 2026-12-29 09:02:05 |
+| OpenAI | [29](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Loon/OpenAI.list) | [29](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Surge/OpenAI.list) | [29](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Mihomo/OpenAI.yaml) | 2026-12-29 09:02:05 |
+| WeChat | [21](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Loon/WeChat.list) | [21](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Surge/WeChat.list) | [21](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Mihomo/WeChat.yaml) | 2026-12-29 09:02:05 |
+
 <!-- /subscriptions -->
 
 ## 客户端配置
