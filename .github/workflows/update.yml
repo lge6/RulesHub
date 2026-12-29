@@ -1,0 +1,50 @@
+name: 更新分流规则
+
+on:
+  schedule:
+    - cron: '17 9 * * *'  # 每天检查 UTC 日期，仅每第三天拉取
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ruleshub-publish
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: 运行离线测试
+        run: python3 -m unittest discover -s tests -v
+      - name: 拉取并校验三端规则
+        id: update
+        run: |
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then args+=(--scheduled); fi
+          python3 update.py "${args[@]}" || {
+            status=$?
+            if [[ $status != 2 ]]; then exit "$status"; fi
+            echo "partial=true" >> "$GITHUB_OUTPUT"
+          }
+      - name: 仅在规则变动时统一发布
+        run: |
+          if [[ ! -d rules ]]; then exit 0; fi
+          git add -- rules/ README.md
+          if git diff --cached --quiet -- rules/; then
+            echo "规则无变化，跳过提交。" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "更新分流规则及订阅统计"
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+      - name: 标记被保护的异常规则集
+        if: steps.update.outputs.partial == 'true'
+        run: exit 1
