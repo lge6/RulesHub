@@ -1,0 +1,56 @@
+# 每段的名称就是订阅文件名。默认启用，enabled = false 暂停拉取并保留已发布版本。
+# limits 是去重后上游条数的闭区间。max_change 限制单次新增或删除占旧版的比例，默认 0.35。
+[Netflix]
+url = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.list"
+format = "domain"
+license = "GPL-3.0"
+limits = [15, 40]
+
+[Meta]
+url = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/meta.list"
+format = "domain"
+license = "GPL-3.0"
+limits = [350, 850]
+
+[PlayStation]
+url = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/playstation.list"
+format = "domain"
+license = "GPL-3.0"
+limits = [4, 10]
+max_change = 0.5
+
+[Synology]
+url = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/synology.list"
+format = "domain"
+license = "GPL-3.0"
+limits = [13, 32]
+
+[Apple]
+url = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.list"
+format = "domain"
+license = "GPL-3.0"
+limits = [1100, 2500]
+
+[Microsoft]
+url = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.list"
+format = "domain"
+license = "GPL-3.0"
+limits = [450, 1100]
+
+[Google]
+url = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.list"
+format = "domain"
+license = "GPL-3.0"
+limits = [630, 1500]
+
+[OpenAI]
+url = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list"
+format = "domain"
+license = "GPL-3.0"
+limits = [18, 50]
+
+[WeChat]
+url = "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Wechat.list"
+format = "classical"
+license = "CC-BY-SA-4.0"
+limits = [14, 35]

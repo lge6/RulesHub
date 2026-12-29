@@ -1,0 +1,8 @@
+# 按需取消注释。网页版及登录二维码资源、微信安全中心。
+add = [
+    # "DOMAIN-SUFFIX,wx.qq.com",
+    # "DOMAIN,weixin110.qq.com",
+]
+exclude = [
+    # "IP-CIDR,101.32.104.4/32",
+]
