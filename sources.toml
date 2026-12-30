@@ -54,3 +54,60 @@ url = "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/We
 format = "classical"
 license = "CC-BY-SA-4.0"
 limits = [14, 35]
+
+# 每个 .ip 段只提供网段。ipv4 / ipv6 分别限制该补充源去重后的条数。
+# enabled = false 可停用该 IP 补充源，保留主源和自定义规则。
+[Netflix.ip]
+format = "cidr"
+url = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.list"
+label = "MetaCubeX / Netflix"
+ipv4 = [24, 55]
+ipv6 = [55, 140]
+
+[Meta.ip]
+format = "cidr"
+url = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/facebook.list"
+label = "MetaCubeX / Facebook"
+ipv4 = [50, 125]
+ipv6 = [28, 75]
+
+[Apple.ip]
+format = "ip-list"
+url = "https://raw.githubusercontent.com/sve1r/Rules-For-Quantumult-X/develop/Rules/Services/Apple.list"
+label = "sve1r / MIT"
+policy = "Apple"
+ipv4 = [8, 16]
+ipv6 = [2, 6]
+
+[Microsoft.ip]
+format = "microsoft365"
+# 公开的客户端标识，用于微软端点服务请求。
+url = "https://endpoints.office.com/endpoints/worldwide?clientrequestid=d3cdfbaf-9000-4f77-9a08-21ab289b2b4d"
+label = "Microsoft 365 Worldwide"
+ipv4 = [20, 55]
+ipv6 = [35, 95]
+
+[Google.ip]
+format = "prefixes"
+url = "https://www.gstatic.com/ipranges/goog.json"
+exclude_url = "https://www.gstatic.com/ipranges/cloud.json"
+exclude_limits = [800, 2000]
+label = "Google services"
+ipv4 = [190, 480]
+ipv6 = [60, 160]
+
+[OpenAI.ip]
+format = "prefixes"
+url = "https://openai.com/chatgpt-voice.json"
+label = "OpenAI / ChatGPT Voice"
+ipv4 = [550, 1400]
+ipv6 = [0, 500]
+
+[WeChat.ip]
+format = "ip-list"
+url = "https://raw.githubusercontent.com/NobyDa/Script/master/Surge/WeChat.list"
+label = "NobyDa / GPL-3.0"
+# 两条 /60 的主机位非零。只跳过这两个已核实的错误，不擅自扩大为整个网段。
+skip_cidrs = ["240e:95c:3003:14::/60", "240e:f7:a070:403::/60"]
+ipv4 = [2, 6]
+ipv6 = [43, 105]

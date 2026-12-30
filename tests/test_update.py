@@ -198,3 +198,67 @@ class UpdateTests(unittest.TestCase):
         self.data["New"] = BASE + "\n+.added.test"
         self.assertEqual(self.execute(), 0)
         self.assertIn(b"added.test", self.files("Third")["Loon"])
+
+    def add_ips(self):
+        self.cfg.write_text(self.cfg.read_text() + """
+[First.ip]
+url = "https://example.org/IP"
+format = "cidr"
+label = "Addresses"
+ipv4 = [2, 6]
+ipv6 = [1, 3]
+""")
+        self.data["IP"] = "8.8.8.0/24\n1.1.1.1/32\n8.8.4.0/24\n2001:4860::/32"
+        self.assertEqual(self.execute(NOW + timedelta(days=1)), 0)
+        self.assertIn("First | 更新 | 5 | 9 | 4 | 0", self.log)
+
+    def test_ip_merge_statistics_and_stability(self):
+        self.add_ips()
+        old, doc = self.files("First"), self.doc.read_bytes()
+        for text in old.values():
+            self.assertIn(b"# IP-CIDR: 3\n# IP-CIDR6: 1\n", text)
+            self.assertIn(b"# TOTAL: 9\n", text)
+            self.assertIn(b"# IP source: Addresses | https://example.org/IP\n", text)
+            self.assertIn(b"IP-CIDR6,2001:4860::/32,no-resolve", text)
+        self.assertIn(b"| 3 / 1 | 2026-12-30 09:17:00 |", doc)
+        self.data["IP"] = "\n".join(reversed(self.data["IP"].splitlines())) + "\n1.1.1.1/32"
+        self.assertEqual(self.execute(NOW + timedelta(days=2)), 0)
+        self.assertEqual((old, doc), (self.files("First"), self.doc.read_bytes()))
+
+    def test_ip_failure_isolated_and_each_family_guarded(self):
+        self.add_ips()
+        before = self.files("First")
+        good = self.data["IP"]
+        for i, bad in enumerate([OSError("offline"), "", "<html>", "8.8.8.0/24",
+                                 good.split("\n2001")[0], good + "\n8.8.8.1/24",
+                                 good + "\n1.0.0.1/32\n1.0.0.2/32", good + "\n2607:fb10::/32"]):
+            with self.subTest(bad=bad):
+                self.data.update(IP=bad, First=BASE + "\n+.six.test", Second=BASE + f"\n+.ok{i}.test")
+                self.assertEqual(self.execute(NOW + timedelta(days=i+2)), 2)
+                self.assertEqual(before, self.files("First"))
+                self.assertIn("保留旧版 | 9 | 9 | 0 | 0", self.log)
+                self.assertIn("Second | 更新", self.log)
+        self.data.update(IP=good, First=BASE + "\n+.six.test\n+.seven.test")
+        self.assertEqual(self.execute(), 2)
+        self.assertIn("域名候选", self.log)
+        self.assertEqual(before, self.files("First"))
+
+    def test_ip_custom_exclusion_and_disabling_supplement(self):
+        self.add_ips()
+        custom = self.root / "custom/First.toml"
+        custom.parent.mkdir()
+        text = ('add = ["IP-CIDR,8.8.8.0/24", "IP-CIDR,9.9.9.9/32,no-resolve"]\n'
+                'exclude = ["IP-CIDR,8.8.8.0/24"]')
+        custom.write_text(text)
+        self.assertEqual(self.execute(), 0)
+        for body in self.files("First").values():
+            self.assertIn(b"9.9.9.9/32,no-resolve", body)
+            self.assertNotIn(b"8.8.8.0/24", body)
+        self.cfg.write_text(self.cfg.read_text() + "enabled = false\n")
+        self.assertEqual(self.execute(), 0)
+        self.assertEqual(self.fetch.call_count, 2)
+        for body in self.files("First").values():
+            self.assertNotIn(b"# IP source:", body)
+            self.assertIn(b"# TOTAL: 6\n", body)
+            self.assertIn(b"9.9.9.9/32,no-resolve", body)
+        self.assertEqual(custom.read_text(), text)

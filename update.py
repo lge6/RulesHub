@@ -14,6 +14,7 @@ import tomllib
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
+from ip_sources import ip_rules
 from rules import CLIENTS, customize, parse, render, verify
 
 ROOT = Path(__file__).resolve().parent
@@ -58,8 +59,14 @@ def load(path):
         return tomllib.load(f)
 
 
+def check_change(previous, result, limit, label):
+    added, removed = len(result - previous), len(previous - result)
+    if previous and max(added, removed) > len(previous) * limit:
+        raise ValueError(f"{label}候选 +{added} / −{removed}，超过旧版的 {limit:.0%}")
+
+
 def candidate(source, custom, previous):
-    if source.keys() - {"url", "format", "license", "limits", "max_change", "enabled"}:
+    if source.keys() - {"url", "format", "license", "limits", "max_change", "enabled", "ip"}:
         raise ValueError("未知的来源配置项")
     if source["format"] not in ("domain", "classical"):
         raise ValueError("只支持 domain 或 classical 输入")
@@ -73,12 +80,24 @@ def candidate(source, custom, previous):
     upstream = parse(download(source["url"]).splitlines(), source["format"])
     if not low <= len(upstream) <= high:
         raise ValueError(f"上游去重后 {len(upstream)} 条，预期限于 {low}–{high} 条")
+    if "ip" in source:
+        try:
+            upstream.update(ip_rules(source["ip"], download))
+        except (ValueError, OSError, KeyError, TypeError, AttributeError) as exc:
+            raise ValueError(f"IP 补充源异常：{exc}") from exc
     result = customize(upstream, custom)
     if not result:
         raise ValueError("合并和排除后为空")
-    added, removed = len(result - previous), len(previous - result)
-    if previous and max(added, removed) > len(previous) * limit:
-        raise ValueError(f"候选 +{added} / −{removed}，超过旧版的 {limit:.0%}")
+    if "ip" in source:
+        # A new family starts with its configured bounds. Later updates also
+        # compare each family independently so a large feed cannot mask loss.
+        for prefix, label in (("DOMAIN", "域名"), ("IP-CIDR,", "IPv4"), ("IP-CIDR6,", "IPv6")):
+            if prefix != "DOMAIN" and not source["ip"].get("enabled", True):
+                continue
+            check_change({r for r in previous if r.startswith(prefix)},
+                         {r for r in result if r.startswith(prefix)}, limit, label)
+    else:
+        check_change(previous, result, limit, "")
     return result
 
 
@@ -98,9 +117,11 @@ def generate(name, root, source, previous, now):
     return output, checked, stamp
 
 
-def subscription(name, count, stamp):
+def subscription(name, rules, stamp):
+    count = len(rules)
     links = [f"[{count:,}]({BASE}/{c}/{name}.{ext})" for c, ext in CLIENTS.items()]
-    return "| " + " | ".join([name, *links, str(stamp)]) + " |"
+    ips = " / ".join(str(sum(r.startswith(k) for r in rules)) for k in ("IP-CIDR,", "IP-CIDR6,"))
+    return "| " + " | ".join([name, *links, ips, str(stamp)]) + " |"
 
 
 def readme(text, rows):
@@ -108,8 +129,8 @@ def readme(text, rows):
     _, end, after = rest.partition(END)
     if not start or not end:
         raise ValueError("README 缺少订阅表格标记")
-    table = ["| 规则集 | Loon | Surge | Mihomo | 内容更新（UTC） |",
-             "| --- | ---: | ---: | ---: | --- |", *rows]
+    table = ["| 规则集 | Loon | Surge | Mihomo | IPv4 / IPv6 | 内容更新（UTC） |",
+             "| --- | ---: | ---: | ---: | ---: | --- |", *rows]
     return before + start + "\n\n" + "\n".join(table) + "\n\n" + end + after
 
 
@@ -172,7 +193,7 @@ def run(root, now, scheduled=False):
             status = "保留旧版" if previous else "未发布"
             error = escape(str(exc)).replace("|", "／").replace("\n", " ")
         if current:
-            rows.append(subscription(name, len(current), stamp))
+            rows.append(subscription(name, current, stamp))
         summary.append(f"| {name} | {status} | {len(previous)} | {len(current)} | "
                        f"{len(current - previous)} | {len(previous - current)} | {error} |")
 

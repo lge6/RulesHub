@@ -80,6 +80,11 @@ def statistics(rules):
 
 def render(client, rules, source, now):
     lines = [now.strftime(STAMP), *statistics(rules), f"# {source['license']} | {source['url']}"]
+    ip = source.get("ip")
+    if ip and ip.get("enabled", True):
+        lines.append(f"# IP source: {ip['label']} | {ip['url']}")
+        if "exclude_url" in ip:
+            lines.append(f"# IP exclusion: {ip['exclude_url']}")
     if client == "Mihomo":
         lines.append("payload:")
         lines.extend(f"  - '{r}'" for r in sorted(rules))
@@ -97,6 +102,12 @@ def validate(client, text):
         raise ValueError(f"{client} 缺少文件头或内容")
     stamp = datetime.strptime(lines[0], STAMP)
     body = lines[attribution + 1:]
+    if body[0].startswith("# IP source: "):
+        body = body[1:]
+        if body and body[0].startswith("# IP exclusion: "):
+            body = body[1:]
+    if not body:
+        raise ValueError(f"{client} 文件缺少规则正文")
     if client == "Mihomo":
         if body[0] != "payload:" or not all(re.fullmatch(r"  - '[^']+'", s) for s in body[1:]):
             raise ValueError("Mihomo Classical YAML 格式无效")
