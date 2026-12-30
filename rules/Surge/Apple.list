@@ -1,4 +1,11 @@
-# Converted by RulesHub on 2026-12-29 09:02:05 UTC
+# UPDATED: 2026-12-29 09:02:05 UTC
+# DOMAIN: 249
+# DOMAIN-KEYWORD: 0
+# DOMAIN-SUFFIX: 1420
+# IP-CIDR: 0
+# IP-CIDR6: 0
+# USER-AGENT: 0
+# TOTAL: 1669
 # GPL-3.0 | https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.list
 DOMAIN,a1.mzstatic.com
 DOMAIN,a2.mzstatic.com

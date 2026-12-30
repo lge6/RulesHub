@@ -127,6 +127,20 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual(before, self.files("First"))
         self.assertIn("Mihomo", self.log)
 
+    def test_incorrect_statistics_block_publication(self):
+        before = self.files("First"), self.doc.read_bytes()
+        self.data["First"] += "\n+.six.test"
+        real = update.render
+
+        def broken(client, *args):
+            text = real(client, *args)
+            return text.replace("# TOTAL: 6", "# TOTAL: 5") if client == "Loon" else text
+
+        with patch.object(update, "render", side_effect=broken):
+            self.assertEqual(self.execute(), 2)
+        self.assertIn("Loon 文件头分类统计", self.log)
+        self.assertEqual(before, (self.files("First"), self.doc.read_bytes()))
+
     def test_missing_prior_file_is_isolated(self):
         update.paths(self.root, "First")["Mihomo"].unlink()
         row = next(s for s in self.doc.read_text().splitlines() if s.startswith("| First |"))
@@ -160,6 +174,9 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual(path.read_text(), custom)
         self.assertIn("更新 | 5 | 5 | 1 | 1", self.log)
         for c, text in self.files("First").items():
+            self.assertTrue(text.startswith(b"# UPDATED: 2026-12-30 09:17:00 UTC\n"))
+            self.assertIn(b"# DOMAIN-SUFFIX: 4\n", text)
+            self.assertIn(b"# TOTAL: 5\n", text)
             self.assertIn(b"DOMAIN,extra.test", text)
             self.assertNotIn(b"two.test", text)
             self.assertIn(b"two.test", self.files("Second")[c])

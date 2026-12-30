@@ -1,4 +1,11 @@
-# Converted by RulesHub on 2026-12-29 09:02:05 UTC
+# UPDATED: 2026-12-29 09:02:05 UTC
+# DOMAIN: 12
+# DOMAIN-KEYWORD: 0
+# DOMAIN-SUFFIX: 17
+# IP-CIDR: 0
+# IP-CIDR6: 0
+# USER-AGENT: 0
+# TOTAL: 29
 # GPL-3.0 | https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list
 DOMAIN,browser-intake-datadoghq.com
 DOMAIN,o207216.ingest.sentry.io

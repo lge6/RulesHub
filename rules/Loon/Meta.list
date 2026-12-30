@@ -1,4 +1,11 @@
-# Converted by RulesHub on 2026-12-29 09:02:05 UTC
+# UPDATED: 2026-12-29 09:02:05 UTC
+# DOMAIN: 1
+# DOMAIN-KEYWORD: 0
+# DOMAIN-SUFFIX: 555
+# IP-CIDR: 0
+# IP-CIDR6: 0
+# USER-AGENT: 0
+# TOTAL: 556
 # GPL-3.0 | https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/meta.list
 DOMAIN,fbcdn-a.akamaihd.net
 DOMAIN-SUFFIX,aboutfacebook.com

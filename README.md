@@ -4,7 +4,7 @@
 
 ## 订阅
 
-点击条数打开原始文件，复制链接即可订阅。每个规则集独立去重，三端的条数分别列出。时间只在规则内容变化时更新。
+点击条数打开原始文件，复制链接即可订阅。文件头的 `UPDATED` 是规则内容最后变更的 UTC 时间。各类型条数与 `TOTAL` 按补充、排除和去重后的正文统计，空缺类型显示 0。
 
 <!-- subscriptions -->
 
@@ -21,6 +21,8 @@
 | WeChat | [21](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Loon/WeChat.list) | [21](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Surge/WeChat.list) | [21](https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Mihomo/WeChat.yaml) | 2026-12-29 09:02:05 |
 
 <!-- /subscriptions -->
+
+八个 MetaCubeX 订阅使用完整的 [GeoSite 域名分类](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo/geosite)，未合并另行发布的 [GeoIP 网段](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo/geoip)。WeChat 同时包含域名和 IPv4。当前来源均无 `USER-AGENT` 规则，[Mihomo Classical](https://github.com/MetaCubeX/mihomo/blob/v1.19.36/rules/parser.go) 也不支持此类型，因此仅保留统计栏。
 
 ## 客户端配置
 

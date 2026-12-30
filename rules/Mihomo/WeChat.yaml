@@ -1,4 +1,11 @@
-# Converted by RulesHub on 2026-12-29 09:02:05 UTC
+# UPDATED: 2026-12-29 09:02:05 UTC
+# DOMAIN: 0
+# DOMAIN-KEYWORD: 0
+# DOMAIN-SUFFIX: 12
+# IP-CIDR: 9
+# IP-CIDR6: 0
+# USER-AGENT: 0
+# TOTAL: 21
 # CC-BY-SA-4.0 | https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Wechat.list
 payload:
   - 'DOMAIN-SUFFIX,qlogo.cn'

@@ -1,11 +1,13 @@
 """The portable subset of Loon, Surge and Mihomo Classical rules."""
 
+from collections import Counter
 from datetime import datetime
 from ipaddress import ip_network
 import re
 
 CLIENTS = {"Loon": "list", "Surge": "list", "Mihomo": "yaml"}
-STAMP = "# Converted by RulesHub on %Y-%m-%d %H:%M:%S UTC"
+STAMP = "# UPDATED: %Y-%m-%d %H:%M:%S UTC"
+COUNT_TYPES = ("DOMAIN", "DOMAIN-KEYWORD", "DOMAIN-SUFFIX", "IP-CIDR", "IP-CIDR6", "USER-AGENT")
 LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
 
 
@@ -71,8 +73,13 @@ def customize(upstream, custom):
     return {r for r in upstream | additions if r.removesuffix(",no-resolve") not in excludes}
 
 
+def statistics(rules):
+    counts = Counter(rule.partition(",")[0] for rule in rules)
+    return [f"# {kind}: {counts[kind]}" for kind in COUNT_TYPES] + [f"# TOTAL: {len(rules)}"]
+
+
 def render(client, rules, source, now):
-    lines = [now.strftime(STAMP), f"# {source['license']} | {source['url']}"]
+    lines = [now.strftime(STAMP), *statistics(rules), f"# {source['license']} | {source['url']}"]
     if client == "Mihomo":
         lines.append("payload:")
         lines.extend(f"  - '{r}'" for r in sorted(rules))
@@ -84,10 +91,12 @@ def render(client, rules, source, now):
 def validate(client, text):
     """Re-read the exact supported syntax, including the quoted YAML subset."""
     lines = text.splitlines()
-    if len(lines) < 3 or not lines[1].startswith("# "):
+    # Timestamp, per-type counts, total, then the upstream attribution.
+    attribution = len(COUNT_TYPES) + 2
+    if len(lines) <= attribution + 1 or not lines[attribution].startswith("# "):
         raise ValueError(f"{client} 缺少文件头或内容")
     stamp = datetime.strptime(lines[0], STAMP)
-    body = lines[2:]
+    body = lines[attribution + 1:]
     if client == "Mihomo":
         if body[0] != "payload:" or not all(re.fullmatch(r"  - '[^']+'", s) for s in body[1:]):
             raise ValueError("Mihomo Classical YAML 格式无效")
@@ -95,6 +104,8 @@ def validate(client, text):
     rules = parse(body)
     if not rules or sorted(rules) != body:
         raise ValueError(f"{client} 输出为空、重复或格式不规范")
+    if lines[1:attribution] != statistics(rules):
+        raise ValueError(f"{client} 文件头分类统计或总数与正文不符")
     return rules, stamp
 
 

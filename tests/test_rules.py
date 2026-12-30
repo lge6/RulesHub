@@ -33,7 +33,7 @@ class RuleTests(unittest.TestCase):
         for line in ["DOMAIN,*", "DOMAIN-SUFFIX,.example", "DOMAIN,foo..bar", "DOMAIN,foo,Proxy",
                      "IP-CIDR,192.0.2.1/24", "IP-CIDR6,10.0.0.1/32", "IP-CIDR,::/0",
                      "IP-CIDR,1.2.3.4/32,REJECT", "IP-CIDR,1.2.3.4", "DOMAIN-KEYWORD,ab'cd",
-                     "PROCESS-NAME,Test", "DOMAIN-REGEX,.*", "MATCH,DIRECT", "DOMAIN,"]:
+                     "PROCESS-NAME,Test", "USER-AGENT,Apple*", "DOMAIN-REGEX,.*", "MATCH,DIRECT", "DOMAIN,"]:
             with self.subTest(line=line), self.assertRaises(ValueError):
                 parse([line])
         for line in ["*.example.com", ".x.y", "regexp:^abc", "404", "<html>", "DOMAIN,x.y"]:
@@ -48,6 +48,27 @@ class RuleTests(unittest.TestCase):
         })
         self.assertEqual(result, {"DOMAIN,example.com"})
         self.assertEqual(len(original), 2)
+
+    def test_header_counts_final_rules_on_all_clients(self):
+        upstream = parse(["DOMAIN,x.example", "DOMAIN,y.example", "DOMAIN-SUFFIX,a.example",
+                          "IP-CIDR,192.0.2.1/32,no-resolve", "IP-CIDR6,2001:db8::/32"])
+        rules = customize(upstream, {"add": ["DOMAIN-KEYWORD,cloud", "DOMAIN,x.example",
+                                             "DOMAIN-SUFFIX,b.example"],
+                                     "exclude": ["DOMAIN,y.example"]})
+        expected = [
+            "# UPDATED: 2026-12-29 09:02:05 UTC",
+            "# DOMAIN: 1", "# DOMAIN-KEYWORD: 1", "# DOMAIN-SUFFIX: 2",
+            "# IP-CIDR: 1", "# IP-CIDR6: 1", "# USER-AGENT: 0", "# TOTAL: 6",
+            "# MIT | https://a.example",
+        ]
+        now = datetime(2026, 12, 29, 9, 2, 5)
+        for client in CLIENTS:
+            text = render(client, rules, {"license": "MIT", "url": "https://a.example"}, now)
+            self.assertEqual(text.splitlines()[:len(expected)], expected)
+            self.assertEqual(validate(client, text), (rules, now))
+            for line in expected[1:-1]:
+                with self.subTest(client=client, field=line), self.assertRaises(ValueError):
+                    validate(client, text.replace(line, line + "9"))
 
     def test_portable_matches(self):
         expected = parse(["+.netflix.com", "fbcdn-a.akamaihd.net", "+.playstation"], "domain")
