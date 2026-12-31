@@ -1,6 +1,6 @@
 # RulesHub
 
-RulesHub 是一个按服务分类的网络分流规则库，支持 Loon、Surge 和 Mihomo。你可以单独订阅 Netflix、Google、微信等服务的规则集，自行决定哪些流量直连、哪些走代理。
+RulesHub 是一个按服务分类的网络分流规则库，支持 Loon、Surge 和 Mihomo。
 
 ## 订阅规则集
 
