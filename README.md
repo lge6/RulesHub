@@ -1,10 +1,10 @@
 # RulesHub
 
-为 Loon、Surge 和 Mihomo 生成可直接订阅的域名和 IP 分流规则。规则文件不绑定策略，Apple、Microsoft 和 Google 使用完整域名分类。
+RulesHub 是一个按服务分类的网络分流规则库，支持 Loon、Surge 和 Mihomo。你可以单独订阅 Netflix、Google、微信等服务的规则集，自行决定哪些流量直连、哪些走代理。
 
-## 订阅
+## 订阅规则集
 
-点击条数打开原始文件，复制链接即可订阅。文件头的 `UPDATED` 是规则内容最后变更的 UTC 时间。各类型条数与 `TOTAL` 按补充、排除和去重后的正文统计，空缺类型显示 0。
+在下表中找到要订阅的服务，复制对应客户端列中数字的链接，即可获得订阅地址。数字表示规则总条数。
 
 <!-- subscriptions -->
 
@@ -22,9 +22,32 @@
 
 <!-- /subscriptions -->
 
-## IP 覆盖范围
+“IPv4 / IPv6” 一栏的两个数字分别表示网段条数。更新时间以规则内容最后一次变更为准。
 
-补充源只提取 IPv4、IPv6 网段，统一加 `no-resolve`，避免仅为匹配 IP 额外发起 DNS 查询。表中的 IP 数量按规则条数统计，单个网段可能覆盖多个地址。所有原有订阅链接保持不变。
+## 规则覆盖范围
+
+每个规则集都包含域名规则。部分服务还补充了 IP 网段，方便匹配直接访问 IP 的流量。
+
+- **Netflix 和 Meta** 分别补充 Netflix 和 Facebook 的网段。Meta 旗下其他服务仍可通过域名匹配。
+- **Google** 排除了 Google Cloud 客户使用的网段。**Microsoft** 仅补充 Microsoft 365 全球版的 Allow 和 Optimize 端点。
+- **OpenAI** 的补充网段仅覆盖 ChatGPT 语音服务。
+- **PlayStation 和 Synology** 目前只按域名匹配，以免误匹配使用同一云服务或 CDN 的其他网站。
+
+## 更新频率
+
+RulesHub 每三天自动检查一次上游规则。某个规则集未通过校验时，会保留上一版，其他规则集照常更新。可在 [GitHub Actions](https://github.com/lge6/RulesHub/actions/workflows/update.yml) 查看更新记录。
+
+## 来源与许可
+
+- 程序采用 [GPL-3.0](LICENSE)。除 WeChat 外的域名取自 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) 的完整 `geo/geosite` 分类，保留[原项目许可](https://github.com/MetaCubeX/meta-rules-dat/blob/master/LICENSE)和 [v2fly 的 MIT 声明](licenses/MIT-v2fly.txt)。
+- Netflix 和 Facebook 的 GeoIP 数据上游为 [Loyalsoldier/geoip](https://github.com/Loyalsoldier/geoip#license)（CC BY-SA 4.0 和 GPL-3.0）。This product includes GeoLite2 data created by MaxMind, available from [MaxMind](https://www.maxmind.com).
+- WeChat 中 [ACL4SSR](https://github.com/ACL4SSR/ACL4SSR/blob/master/Clash/Ruleset/Wechat.list) 的内容保留 [CC BY-SA 4.0](licenses/CC-BY-SA-4.0.txt)，[NobyDa](https://github.com/NobyDa/Script/blob/master/LICENSE) 的网段保留 GPL-3.0。Apple 补充源保留 [sve1r 的 MIT 声明](licenses/MIT-sve1r.txt)。各厂商公布的端点数据遵循各自的使用条款。
+- RulesHub 对源数据进行筛选、规范化、去重和格式转换，并合并自定义项。原文地址见文件头及 [来源配置](sources.toml)。感谢 [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) 提供 IP 来源、目录和订阅方式参考。
+
+<details>
+<summary>查看 IP 来源和匹配细节</summary>
+
+补充源只提取 IPv4、IPv6 网段，统一加 `no-resolve`，避免仅为匹配 IP 额外发起 DNS 查询。
 
 - Netflix 和 Meta 分别使用 MetaCubeX 的 [Netflix](https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.list) 和 [Facebook](https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/facebook.list) 网段。Meta 的其他服务仍可按域名匹配。
 - Apple、WeChat 分别使用 blackmatrix7 引用的 [sve1r](https://github.com/sve1r/Rules-For-Quantumult-X/blob/develop/Rules/Services/Apple.list) 和 [NobyDa](https://github.com/NobyDa/Script/blob/master/Surge/WeChat.list)。WeChat 保留 ACL4SSR 原有 IP，另跳过 NobyDa 中两条主机位非零的 `/60`，具体地址见 [sources.toml](sources.toml)。
@@ -33,40 +56,12 @@
 
 三端统一使用共同支持的规则类型。[Mihomo Classical](https://github.com/MetaCubeX/mihomo/blob/v1.19.36/rules/parser.go) 不支持 `USER-AGENT`，因此不导入微信补充源中的 UA 条目，文件头保留零值统计。
 
-## 客户端配置
+</details>
 
-先确认客户端能通过现有网络访问 `raw.githubusercontent.com`，否则首次订阅会失败。以下以 Netflix 为例，请将 `PROXY` 换成已有的策略名。订阅多组规则时，优先匹配的规则放在前面。
+<details>
+<summary>维护规则集与自定义规则</summary>
 
-**[Loon](https://nsloon.app/docs/Loon/config-example/)**
-
-```ini
-[Remote Rule]
-https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Loon/Netflix.list,policy=PROXY,tag=Netflix,enabled=true
-```
-
-**[Surge](https://manual.nssurge.com/rules/ruleset.html)**
-
-```ini
-[Rule]
-RULE-SET,https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Surge/Netflix.list,PROXY,update-interval=86400
-```
-
-**[Mihomo](https://wiki.metacubex.one/config/rule-providers/)**
-
-```yaml
-rule-providers:
-  Netflix:
-    type: http
-    behavior: classical
-    format: yaml
-    url: https://raw.githubusercontent.com/lge6/RulesHub/main/rules/Mihomo/Netflix.yaml
-    path: ./rules/Netflix.yaml
-    interval: 86400
-rules:
-  - RULE-SET,Netflix,PROXY
-```
-
-## 更新与维护
+### 更新与维护
 
 [GitHub Actions](https://github.com/lge6/RulesHub/actions/workflows/update.yml) 每天 09:17 UTC 检查日期，以 2026-12-29 为起点每 72 小时拉取一次，跨月不重置。点击 **Run workflow** 可立即更新，不影响周期。GitHub 可能延迟或漏跑，公开仓库连续 60 天无活动时[可能停用定时任务](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)。
 
@@ -76,7 +71,7 @@ rules:
 - 有 IP 补充源时，域名、IPv4、IPv6 分开检查。首次引入按配置范围校验，之后每类新增或删除超过该类旧条数的 `max_change`（默认 35%）时保留整组旧版。确认大幅变化合理后，可单独调整该组阈值再手动运行。
 - 本地使用 Python 3.11+，无需安装第三方包。执行 `python3 -m unittest discover -s tests -v` 测试，`python3 update.py` 更新。请勿直接编辑 `rules/` 和自动生成的订阅表。
 
-## 补充与排除
+### 补充与排除
 
 按需编辑 `custom/<规则集名>.toml`，更新程序不会改动这些文件。下面的 [WeChat.toml](custom/WeChat.toml) 示例添加两个域名规则，并移除一个 IP。
 
@@ -91,9 +86,4 @@ exclude = ["IP-CIDR,101.32.104.4/32"]
 
 自定义示例默认未启用。微信网页版及[二维码资源](https://meeting.tencent.com/support/topic/1929/)可补 `wx.qq.com` 后缀，[安全中心](https://weixin110.qq.com/)可补精确域名。[PlayStation.toml](custom/PlayStation.toml) 提供[中国官网入口](https://www.playstation.com.cn/)和[官方短链](https://play.st/PSPlusTerms)的首跳规则。
 
-## 来源与许可
-
-- 程序采用 [GPL-3.0](LICENSE)。除 WeChat 外的域名取自 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) 的完整 `geo/geosite` 分类，保留[原项目许可](https://github.com/MetaCubeX/meta-rules-dat/blob/master/LICENSE)和 [v2fly 的 MIT 声明](licenses/MIT-v2fly.txt)。
-- Netflix 和 Facebook 的 GeoIP 数据上游为 [Loyalsoldier/geoip](https://github.com/Loyalsoldier/geoip#license)（CC BY-SA 4.0 和 GPL-3.0）。This product includes GeoLite2 data created by MaxMind, available from [MaxMind](https://www.maxmind.com).
-- WeChat 中 [ACL4SSR](https://github.com/ACL4SSR/ACL4SSR/blob/master/Clash/Ruleset/Wechat.list) 的内容保留 [CC BY-SA 4.0](licenses/CC-BY-SA-4.0.txt)，[NobyDa](https://github.com/NobyDa/Script/blob/master/LICENSE) 的网段保留 GPL-3.0。Apple 补充源保留 [sve1r 的 MIT 声明](licenses/MIT-sve1r.txt)。各厂商公布的端点数据遵循各自的使用条款。
-- RulesHub 对源数据进行筛选、规范化、去重和格式转换，并合并自定义项。原文地址见文件头及 [来源配置](sources.toml)。感谢 [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) 提供 IP 来源、目录和订阅方式参考。
+</details>
