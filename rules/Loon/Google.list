@@ -1,11 +1,11 @@
-# UPDATED: 2026-12-30 01:14:46 UTC
+# UPDATED: 2027-01-01 17:32:53 UTC
 # DOMAIN: 125
 # DOMAIN-KEYWORD: 0
-# DOMAIN-SUFFIX: 858
+# DOMAIN-SUFFIX: 861
 # IP-CIDR: 299
 # IP-CIDR6: 98
 # USER-AGENT: 0
-# TOTAL: 1380
+# TOTAL: 1383
 # GPL-3.0 | https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.list
 # IP source: Google services | https://www.gstatic.com/ipranges/goog.json
 # IP exclusion: https://www.gstatic.com/ipranges/cloud.json
@@ -147,6 +147,7 @@ DOMAIN-SUFFIX,admeld.com
 DOMAIN-SUFFIX,admob-cn.com
 DOMAIN-SUFFIX,admob.com
 DOMAIN-SUFFIX,ads.youtube.com
+DOMAIN-SUFFIX,adsbygoogle.com
 DOMAIN-SUFFIX,adsense.com
 DOMAIN-SUFFIX,adsensecustomsearchads.com
 DOMAIN-SUFFIX,adsenseformobileapps.com
@@ -386,6 +387,7 @@ DOMAIN-SUFFIX,google-analytics.com
 DOMAIN-SUFFIX,google-syndication.com
 DOMAIN-SUFFIX,google.ad
 DOMAIN-SUFFIX,google.ae
+DOMAIN-SUFFIX,google.ai
 DOMAIN-SUFFIX,google.al
 DOMAIN-SUFFIX,google.am
 DOMAIN-SUFFIX,google.as
@@ -609,6 +611,7 @@ DOMAIN-SUFFIX,googleearth.com
 DOMAIN-SUFFIX,googlefiber.com
 DOMAIN-SUFFIX,googlefiber.net
 DOMAIN-SUFFIX,googlefinland.com
+DOMAIN-SUFFIX,googlegroups.com
 DOMAIN-SUFFIX,googlemail.com
 DOMAIN-SUFFIX,googlemaps.com
 DOMAIN-SUFFIX,googleoptimize-cn.com
